@@ -1,0 +1,162 @@
+---
+// 全站搜索：模态框 + 本地静态索引（/search-index.json）
+// 图标用 currentColor 墨蓝描边，随 data-theme 自动深浅适配
+---
+
+<div class="search-root" id="search-root" hidden>
+  <div class="search-overlay" data-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="全站搜索">
+    <div class="search-bar">
+      <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M16.5 16.5 21 21" />
+      </svg>
+      <input
+        id="search-input"
+        class="search-input"
+        type="text"
+        placeholder="搜索标题、标签、正文…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索"
+      />
+      <kbd class="search-kbd">Esc</kbd>
+    </div>
+    <div class="search-hint" id="search-hint">输入关键词开始搜索</div>
+    <ul class="search-results" id="search-results"></ul>
+  </div>
+</div>
+
+<script>
+  // 纯前端静态搜索：加载索引 → 本地匹配 → 渲染结果
+  (() => {
+    type Doc = { title: string; slug: string; description: string; tags: string[]; body: string };
+
+    const root = document.getElementById('search-root')!;
+    const input = document.getElementById('search-input') as HTMLInputElement;
+    const results = document.getElementById('search-results')!;
+    const hint = document.getElementById('search-hint')!;
+
+    let docs: Doc[] = [];
+    let loaded = false;
+
+    async function loadIndex() {
+      if (loaded) return;
+      try {
+        const res = await fetch('/search-index.json');
+        docs = await res.json();
+        loaded = true;
+      } catch {
+        hint.textContent = '索引加载失败';
+      }
+    }
+
+    function normalize(s: string): string {
+      return s.toLowerCase().replace(/\s+/g, '');
+    }
+
+    function search(q: string): Doc[] {
+      const nq = normalize(q);
+      if (!nq) return [];
+      const scored: { doc: Doc; score: number }[] = [];
+      for (const doc of docs) {
+        let score = 0;
+        const title = normalize(doc.title);
+        if (title === nq) score += 100;
+        else if (title.includes(nq)) score += 60;
+        else if (title.split(/[\s\-—_·]/).some((t) => normalize(t) && nq.includes(normalize(t)))) score += 30;
+
+        if (doc.tags.some((t) => normalize(t).includes(nq))) score += 40;
+        if (normalize(doc.description).includes(nq)) score += 20;
+        if (normalize(doc.body).includes(nq)) score += 10;
+        if (score > 0) scored.push({ doc, score });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, 20).map((s) => s.doc);
+    }
+
+    function render(list: Doc[]) {
+      if (list.length === 0) {
+        hint.textContent = '没有匹配的结果';
+        results.innerHTML = '';
+        return;
+      }
+      hint.textContent = `找到 ${list.length} 条结果`;
+      results.innerHTML = list
+        .map((d) => {
+          const tags = d.tags.length
+            ? d.tags.map((t) => `<span class="sr-tag">${escapeHtml(t)}</span>`).join('')
+            : '';
+          const desc = d.description ? `<p class="sr-desc">${escapeHtml(d.description)}</p>` : '';
+          return `<li class="sr-item">
+            <a href="/blog/${encodeURIComponent(d.slug)}/" class="sr-link">
+              <span class="sr-title">${escapeHtml(d.title)}</span>
+              ${desc}
+              <span class="sr-tags">${tags}</span>
+            </a>
+          </li>`;
+        })
+        .join('');
+    }
+
+    function escapeHtml(s: string): string {
+      return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    }
+
+    function open() {
+      root.hidden = false;
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      hint.textContent = '输入关键词开始搜索';
+      results.innerHTML = '';
+      loadIndex().then(() => input.focus());
+    }
+    function close() {
+      root.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    input.addEventListener('input', () => render(search(input.value)));
+    root.querySelector('[data-close]')!.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !root.hidden) close();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        root.hidden ? open() : close();
+      }
+    });
+
+    (window as any).__openSearch = open;
+  })();
+</script>
+
+<style>
+  .search-root { position: fixed; inset: 0; z-index: 1000; }
+  .search-overlay { position: absolute; inset: 0; background: rgba(20, 20, 19, 0.35); backdrop-filter: blur(1px); }
+  .search-panel {
+    position: absolute; top: 12vh; left: 50%; transform: translateX(-50%);
+    width: min(640px, calc(100vw - 32px));
+    background: var(--parchment);
+    border: 0.5pt solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(20, 20, 19, 0.18);
+    padding: var(--sp-md);
+    max-height: 70vh;
+    display: flex; flex-direction: column;
+  }
+  .search-bar { display: flex; align-items: center; gap: var(--sp-sm); padding-bottom: var(--sp-sm); border-bottom: 0.5pt solid var(--border); }
+  .search-ico { width: 16px; height: 16px; fill: none; stroke: var(--brand); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .search-input { flex: 1; border: none; outline: none; background: transparent; font-family: var(--serif); font-size: var(--fs-lead); color: var(--near-black); }
+  .search-input::placeholder { color: var(--stone); }
+  .search-kbd { font-family: var(--mono); font-size: var(--fs-caption); color: var(--stone); border: 0.5pt solid var(--line); border-radius: 3px; padding: 1px 5px; }
+  .search-hint { font-size: var(--fs-meta); color: var(--stone); padding: var(--sp-sm) 0; }
+  .search-results { list-style: none; padding: 0; margin: 0; overflow-y: auto; }
+  .sr-item { border-top: 0.3pt dotted var(--border); }
+  .sr-link { display: block; padding: var(--sp-sm) 2px; border-bottom: none; }
+  .sr-link:hover { background: var(--brand-tint); }
+  .sr-title { display: block; font-size: var(--fs-body); color: var(--near-black); font-weight: 500; }
+  .sr-link:hover .sr-title { color: var(--brand); }
+  .sr-desc { margin: 2px 0 0; font-size: var(--fs-meta); color: var(--olive); line-height: 1.4; }
+  .sr-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .sr-tag { font-size: 11px; color: var(--brand); background: var(--tag-bg); border-radius: 3px; padding: 1px 6px; }
+</style>

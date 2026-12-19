@@ -1,0 +1,40 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { headings } = Astro.props;
+---
+
+<nav class="toc" aria-label="目录">
+  <p class="toc-title">目录</p>
+  <ul>
+    {headings.map((h) => (
+      <li class:list={['depth-' + h.depth]}>
+        <a href={`#${h.slug}`}>{h.text}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .toc {
+    border-top: 0.3pt dotted var(--border);
+    border-bottom: 0.3pt dotted var(--border);
+    padding: var(--sp-sm) 0;
+    margin-bottom: var(--sp-lg);
+  }
+  .toc-title {
+    font-size: var(--fs-meta);
+    color: var(--brand);
+    font-weight: 500;
+    letter-spacing: 1pt;
+    text-transform: uppercase;
+    margin: 0 0 var(--sp-sm);
+  }
+  .toc ul { list-style: none; padding: 0; margin: 0; font-size: var(--fs-meta); }
+  .toc li { margin-bottom: var(--sp-xs); }
+  .toc .depth-3 { padding-left: 1em; }
+  .toc .depth-4 { padding-left: 2em; }
+  .toc a { color: var(--olive); border-bottom: none; }
+  .toc a:hover { color: var(--brand); }
+</style>

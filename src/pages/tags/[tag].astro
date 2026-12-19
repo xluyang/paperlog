@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, tagSlug, type Post } from '../../utils/posts';
+import { siteConfig } from '../../config';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tagMap = new Map<string, Post[]>();
+  posts.forEach((p) =>
+    p.data.tags?.forEach((t) => {
+      if (!tagMap.has(t)) tagMap.set(t, []);
+      tagMap.get(t)!.push(p);
+    })
+  );
+  return [...tagMap.entries()].map(([tag, posts]) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, posts },
+  }));
+}
+
+interface Props { tag: string; posts: Post[]; }
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag} · ${siteConfig.title}`}>
+  <p class="meta"><a href="/tags">← 全部标签</a></p>
+  <h1>#{tag}</h1>
+  <p class="meta">{posts.length} 篇笔记</p>
+  <div class="list">
+    {posts.map((post) => <PostCard post={post} />)}
+  </div>
+</BaseLayout>
+
+<style>
+  h1 { font-size: var(--fs-h1); }
+  .list { margin-top: var(--sp-lg); }
+</style>

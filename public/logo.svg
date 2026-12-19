@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 圆形底：羊皮纸色 -->
+  <circle cx="32" cy="32" r="32" fill="#f5f4ed"/>
+  <!-- 圆形描边：墨蓝，留 4px 安全边距 -->
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#1B365D" stroke-width="2"/>
+  <!-- 三条横线：代表「文字 / 文档 / 纸张」 -->
+  <line x1="22" y1="27" x2="42" y2="27" stroke="#1B365D" stroke-width="3" stroke-linecap="round"/>
+  <line x1="22" y1="33" x2="42" y2="33" stroke="#1B365D" stroke-width="3" stroke-linecap="round"/>
+  <line x1="22" y1="39" x2="33" y2="39" stroke="#1B365D" stroke-width="3" stroke-linecap="round"/>
+</svg>

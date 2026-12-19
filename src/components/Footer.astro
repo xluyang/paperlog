@@ -1,0 +1,23 @@
+---
+import { siteConfig } from '../config';
+
+const { footerSlogan, author } = siteConfig;
+---
+
+<footer class="site-footer">
+  <div class="inner">
+    {footerSlogan && <p>{footerSlogan}</p>}
+    <p class="meta">© {new Date().getFullYear()} {author} · 由 <a href="https://github.com/" target="_blank" rel="noopener">Paperlog</a> 驱动</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 0.3pt dotted var(--border);
+    margin-top: var(--sp-xl);
+    padding-top: var(--sp-sm);
+  }
+  .inner p { margin: 0 0 var(--sp-xs); color: var(--olive); letter-spacing: 0.1em; }
+  .inner p.meta { font-size: var(--fs-caption); color: var(--stone); }
+  .inner a { color: var(--brand); border-bottom: none; }
+</style>

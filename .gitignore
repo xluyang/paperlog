@@ -1,0 +1,22 @@
+# build output
+dist/
+.astro/
+
+# 附件同步中间产物（源文件在 src/content/blog/assets/）
+public/assets/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment
+.env
+.env.production
+
+# macOS
+.DS_Store

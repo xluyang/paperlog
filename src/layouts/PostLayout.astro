@@ -1,0 +1,63 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Tag from '../components/Tag.astro';
+import TOC from '../components/TOC.astro';
+import Backlinks from '../components/Backlinks.astro';
+import { siteConfig } from '../config';
+import { formatDate } from '../utils/posts';
+
+interface Props {
+  title: string;
+  description?: string;
+  date?: Date;
+  tags?: string[];
+  headings?: { depth: number; slug: string; text: string }[];
+}
+
+const { title, description = '', date, tags = [], headings = [] } = Astro.props;
+---
+
+<BaseLayout title={`${title} · ${siteConfig.title}`} description={description}>
+  <article class="post">
+    <header class="report-header">
+      <div class="report-heading">
+        <div class="eyebrow">PAPERLOG · NOTE</div>
+        <h1 class="ticker-name">{title}</h1>
+        {description && <div class="ticker-sub">{description}</div>}
+        {tags.length > 0 && (
+          <div class="post-tags">
+            {tags.map((tag) => <Tag name={tag} />)}
+          </div>
+        )}
+      </div>
+      {date && (
+        <div class="price-block">
+          <div class="price-date">ARCHIVED</div>
+          <div class="date-anchor">{formatDate(date)}</div>
+        </div>
+      )}
+    </header>
+
+    {headings.length > 2 && <TOC headings={headings} />}
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <Backlinks />
+  </article>
+</BaseLayout>
+
+<style>
+  .report-heading { flex: 1; min-width: 0; }
+  .post-tags { margin-top: var(--sp-sm); }
+  .date-anchor {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--brand);
+    line-height: 1;
+    white-space: nowrap;
+    padding-top: 6px;
+  }
+  .prose :global(h2) { scroll-margin-top: var(--sp-lg); }
+</style>

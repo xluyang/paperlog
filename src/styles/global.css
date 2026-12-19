@@ -1,0 +1,298 @@
+@import './tokens.css';
+@import 'katex/dist/katex.min.css';
+
+/* ============================================================
+   基础：对齐 equity-report 模板的紧凑打印感
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: var(--parchment); }
+
+/* 屏幕模拟纸张：居中，210mm 宽，12mm/16mm 内边距 */
+@media screen {
+  body {
+    max-width: var(--paper-width);
+    margin: 0 auto;
+    padding: var(--paper-pad-v) var(--paper-pad-h);
+  }
+}
+
+body {
+  color: var(--near-black);
+  font-family: var(--serif);
+  font-size: var(--fs-body);
+  line-height: 1.42;
+  letter-spacing: 0.3pt;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 字重只 400/500，禁合成粗体 */
+strong, b { font-weight: 500; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--serif); font-weight: 500; }
+
+/* 数字锚点：全站数字等宽对齐 */
+.metric-value, .price-current, .katex, time, .page-num, td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 墨蓝高亮词（模板 .hl）*/
+.hl { color: var(--brand); font-weight: 500; }
+
+/* ============================================================
+   排版阶梯：紧标题 + 密正文（邻近律：上间距 > 下间距）
+   ============================================================ */
+h1 { font-size: var(--fs-h1); line-height: 1.15; margin: 24px 0 6px; }
+h2 { font-size: var(--fs-h2); line-height: 1.25; margin: 12px 0 4px; }
+h3 { font-size: var(--fs-h3); line-height: 1.3;  margin: 8px 0 3px; }
+p  { margin: 0 0 5px; line-height: 1.42; }
+ul, ol {
+  padding-left: 18px;
+  line-height: 1.45;
+  margin: 5px 0 11px;
+}
+li { margin-bottom: 1px; }
+ul li::marker { color: var(--brand); }
+
+/* ============================================================
+   链接 / 双链
+   ============================================================ */
+a {
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 0.5pt solid transparent;
+  transition: border-color 0.15s ease;
+}
+a:hover { border-bottom-color: var(--brand); }
+.wiki-link { color: var(--brand); }
+a.broken-link {
+  color: var(--stone);
+  border-bottom: 0.5pt dashed var(--line);
+}
+
+/* ============================================================
+   眉题（模板 .ticker-eyebrow）
+   ============================================================ */
+.eyebrow, .ticker-eyebrow {
+  font-size: var(--fs-meta);
+  color: var(--brand);
+  letter-spacing: 1.5pt;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   文档头：标题 + 价格块（模板 .report-header）
+   ============================================================ */
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12pt;
+  padding-bottom: 10pt;
+  border-bottom: 0.5pt solid var(--border);
+}
+.ticker-name { font-size: var(--fs-h1); font-weight: 500; line-height: 1.15; margin-bottom: 4px; }
+.ticker-sub { font-size: var(--fs-lead); color: var(--olive); line-height: 1.4; }
+.price-block { text-align: right; padding-top: 4px; }
+.price-current { font-size: 28px; font-weight: 500; line-height: 1; }
+.price-change { font-size: var(--fs-lead); font-weight: 500; margin-top: 2px; color: var(--stone); }
+.price-date { font-size: var(--fs-meta); color: var(--stone); margin-top: 2px; }
+
+/* ============================================================
+   指标行（模板 .metrics）：dotted 上下边 + 墨蓝数字
+   ============================================================ */
+.metrics {
+  display: flex;
+  gap: 14pt;
+  margin-bottom: 14pt;
+  padding: 4pt 0;
+  border-top: 0.3pt dotted var(--border);
+  border-bottom: 0.3pt dotted var(--border);
+}
+.metric { flex: 1; display: flex; align-items: baseline; gap: 4pt; }
+.metric-value {
+  font-size: 16pt;
+  font-weight: 500;
+  color: var(--brand);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.metric-label { font-size: var(--fs-meta); color: var(--olive); line-height: 1.3; }
+
+/* ============================================================
+   引用 / 题记
+   ============================================================ */
+blockquote {
+  margin: 8pt 0;
+  padding: 4pt 10pt;
+  border-left: 2pt solid var(--line);
+  color: var(--olive);
+}
+blockquote p:last-child { margin-bottom: 0; }
+.epigraph {
+  text-align: center;
+  font-size: var(--fs-lead);
+  color: var(--olive);
+  letter-spacing: 0.15em;
+  margin: var(--sp-xl) 0;
+}
+
+/* ============================================================
+   代码
+   ============================================================ */
+:not(pre) > code {
+  background: var(--inline-code-bg);
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-family: var(--mono);
+  font-size: 0.92em;
+  font-style: normal;
+}
+pre {
+  background: var(--ivory);
+  border-radius: 4px;
+  padding: 10pt 12pt;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  margin: 8pt 0;
+}
+pre code { font-family: var(--mono); background: none; padding: 0; }
+
+/* ---- Shiki 双主题：按 data-theme 切换代码高亮 ----
+   Shiki 双主题把浅色写进内联 color/background-color，深色写进 --shiki-dark 变量。
+   内联样式优先级高，故深色覆盖必须 !important；背景统一用 Kami 纸面色。 */
+pre.astro-code, pre.shiki {
+  background: var(--ivory) !important;  /* 覆盖 Shiki 内联白底 */
+}
+[data-theme="dark"] pre.astro-code,
+[data-theme="dark"] pre.shiki,
+[data-theme="dark"] pre.astro-code span,
+[data-theme="dark"] pre.shiki span {
+  color: var(--shiki-dark) !important;  /* 用 Shiki 深色 token 色覆盖内联浅色 */
+}
+
+/* ============================================================
+   表格（模板：financial / striped / compact）
+   ============================================================ */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-body);
+  margin: 8pt 0;
+  break-inside: avoid;
+}
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--dark-warm);
+  padding: 6pt 8pt;
+  border-bottom: 0.6pt solid var(--border);
+  background: transparent;
+}
+td {
+  padding: 5pt 8pt;
+  border-bottom: 0.25pt solid var(--border);
+  vertical-align: top;
+}
+table.financial td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+table.financial th:not(:first-child) { text-align: right; }
+table.striped tbody tr:nth-child(even) td { background: var(--ivory); }
+table.compact th { padding: 3pt 6pt; font-size: 8.5pt; }
+table.compact td { padding: 2.5pt 6pt; font-size: 8.5pt; line-height: 1.4; }
+table:not(.striped) th:first-child, table:not(.striped) td:first-child { padding-left: 0; }
+table:not(.striped) th:last-child, table:not(.striped) td:last-child { padding-right: 0; }
+
+/* ============================================================
+   图片 / 图注
+   ============================================================ */
+figure { margin: 8pt 0 16pt; break-inside: avoid; }
+img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption {
+  font-size: var(--fs-meta);
+  color: var(--stone);
+  margin-top: 4pt;
+  text-align: center;
+}
+
+/* ============================================================
+   风险矩阵 / 结论（模板 .risk-grid / .verdict）
+   ============================================================ */
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10pt 24pt;
+  margin: 8pt 0 14pt;
+}
+.risk-item { break-inside: avoid; }
+.risk-label { font-size: var(--fs-meta); font-weight: 500; color: var(--brand); margin-bottom: 2px; }
+.risk-desc { font-size: var(--fs-meta); color: var(--olive); line-height: 1.42; }
+.verdict { border-top: 0.6pt solid var(--border); padding-top: 8pt; break-inside: avoid; }
+.verdict h3 { margin-top: 0; }
+.verdict-lead { font-size: var(--fs-lead); color: var(--near-black); line-height: 1.5; margin-bottom: 6px; }
+.verdict-list {
+  display: grid;
+  grid-template-columns: 50pt 1fr;
+  column-gap: 10pt;
+  row-gap: 4pt;
+  line-height: 1.45;
+}
+.verdict-list dt { color: var(--brand); font-weight: 500; }
+.verdict-list dd { margin: 0; }
+
+/* ============================================================
+   页脚（模板 .report-footer）
+   ============================================================ */
+.report-footer {
+  margin-top: 6pt;
+  padding-top: 4pt;
+  border-top: 0.3pt dotted var(--border);
+  font-size: var(--fs-meta);
+  color: var(--stone);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ============================================================
+   标签 / 发丝线 / 辅助
+   ============================================================ */
+.tag {
+  display: inline-block;
+  background: var(--tag-bg);
+  color: var(--brand);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+  margin: 0 var(--sp-xs) var(--sp-xs) 0;
+}
+.tag:hover { background: var(--brand-tint); border-bottom: none; }
+hr { border: none; border-top: 0.5pt solid var(--border); margin: var(--sp-lg) 0; }
+.muted { color: var(--stone); }
+.meta { color: var(--stone); font-size: var(--fs-meta); }
+.measure { max-width: var(--measure); margin: 0 auto; }
+
+/* 数学公式 */
+.katex { color: var(--near-black); font-size: 1.05em; }
+.math-block, .katex-display { overflow-x: auto; margin: 8pt 0; }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 640px) {
+  :root {
+    --fs-display: 28px;
+    --fs-h1: 22px;
+    --fs-h2: 18px;
+    --fs-body: 13px;
+    --paper-pad-h: 16px;
+  }
+  body { letter-spacing: 0.2pt; }
+  .risk-grid { grid-template-columns: 1fr; }
+  .metrics { flex-wrap: wrap; }
+  pre { padding: 10px; font-size: 12px; }
+}

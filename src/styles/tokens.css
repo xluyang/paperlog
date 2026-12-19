@@ -1,0 +1,120 @@
+/* ============================================================
+   Paperlog 设计令牌：暖羊皮纸 + 单一墨蓝 + 衬线印刷感
+   字体默认思源宋体（自托管，SIL OFL 1.1 开源可分发）
+   仓耳今楷仅以字体栈名字出现（可选，需用户自行持有授权，不自托管）
+   ============================================================ */
+
+/* 思源宋体：正文 400 / 标题 500，自托管（已子集化） */
+@font-face {
+  font-family: "Source Han Serif SC";
+  src: url("/fonts/SourceHanSerifSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Han Serif SC";
+  src: url("/fonts/SourceHanSerifSC-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 纸张与表面 */
+  --parchment: #f5f4ed;
+  --ivory: #faf9f5;
+  --inline-code-bg: #f0eee6;
+
+  /* 发丝线（四层） */
+  --border: #e8e6dc;
+  --border-soft: #e5e3d8;
+  --line: #d8d5c8;
+
+  /* 唯一彩色：墨蓝 */
+  --brand: #1B365D;
+  --brand-light: #2D5A8A;
+  --brand-tint: #EEF2F7;
+  --tag-bg: #E4ECF5;
+
+  /* 文字四级暖灰阶 */
+  --near-black: #141413;
+  --dark-warm: #3d3d3a;
+  --charcoal: #4d4c48;
+  --olive: #504e49;
+  --stone: #6b6a64;
+
+  /* 特殊标记 */
+  --breaking-bg: #f0e0d8;
+  --breaking-fg: #8b4513;
+
+  /* 字体栈：仓耳今楷排第一但【不自托管】——
+     系统装了 → 本地调用（零下载）；没装 → 自动落思源宋体。
+     注意：仓耳今楷的字重是 W04/W05 两个【独立字体家族】（真实名带空格），
+     故需把真实家族名也写进栈，否则仅靠别名 "TsangerJinKai02" 无法命中系统字体。 */
+  --serif: "TsangerJinKai02 W04", "TsangerJinKai02 W05", "TsangerJinKai02",
+           "Source Han Serif SC", "Source Han Serif CN",
+           "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong",
+           "SimSun", Georgia, serif;
+  --sans: var(--serif);
+  --mono: "JetBrains Mono", "SF Mono", "Fira Code", Consolas,
+          "TsangerJinKai02 W04", "TsangerJinKai02 W05", "TsangerJinKai02", monospace;
+
+  /* 字号阶梯（正文 ≈ 9.5pt = 13px） */
+  --fs-display: 32px;
+  --fs-h1: 24px;
+  --fs-h2: 20px;
+  --fs-h3: 16px;
+  --fs-lead: 14px;
+  --fs-body: 13px;
+  --fs-meta: 12px;
+  --fs-caption: 12px;
+
+  /* 间距（4px 基准） */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+  --sp-xl: 40px;
+  --sp-2xl: 64px;
+
+  /* 纸感：模拟 A4 210mm 宽 + 12mm/16mm 内边距 */
+  --paper-width: 210mm;
+  --paper-pad-v: 12mm;
+  --paper-pad-h: 16mm;
+  --measure: 780px;
+}
+
+/* ============================================================
+   深色主题：夜读纸张（暖黑而非冷灰，保持暖调）
+   ============================================================ */
+[data-theme="dark"] {
+  --parchment: #1c1b19;
+  --ivory: #262421;
+  --inline-code-bg: #2b2824;
+
+  --border: #3a3732;
+  --border-soft: #35322d;
+  --line: #4a463f;
+
+  --brand: #9dbce6;
+  --brand-light: #b8d0ec;
+  --brand-tint: #1e2c3e;
+  --tag-bg: #28384c;
+
+  --near-black: #ece9df;
+  --dark-warm: #d6d2c7;
+  --charcoal: #bfbab0;
+  --olive: #a8a399;
+  --stone: #8a857b;
+
+  --breaking-bg: #3a2b23;
+  --breaking-fg: #d99a6c;
+}

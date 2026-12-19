@@ -1,0 +1,28 @@
+{
+  "说明": "结构化地图配置。topics 里每个专题按 category 匹配；可选 sections 用 titleMatch/keywords/prefix 做二级归组；chapters 用编号章号（01-xx）归组。",
+  "topics": [
+    {
+      "id": "notes",
+      "title": "随笔",
+      "match": "category",
+      "value": "随笔"
+    },
+    {
+      "id": "tech",
+      "title": "技术",
+      "match": "category",
+      "value": "技术",
+      "sections": [
+        { "title": "前端", "keywords": ["前端", "javascript", "typescript", "css", "react", "vue"] },
+        { "title": "后端", "keywords": ["后端", "server", "api", "数据库", "docker"] },
+        { "title": "AI 与算法", "keywords": ["ai", "算法", "机器学习", "深度学习", "llm"] }
+      ]
+    },
+    {
+      "id": "uncategorized",
+      "title": "未分类",
+      "match": "category",
+      "value": "未分类"
+    }
+  ]
+}

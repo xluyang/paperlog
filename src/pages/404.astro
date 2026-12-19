@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config';
+---
+
+<BaseLayout title={`404 · ${siteConfig.title}`}>
+  <div class="notfound">
+    <h1>404</h1>
+    <p class="lead">这页档案尚未归档，或已被移至别处。</p>
+    <p><a href="/">返回首页 →</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound { text-align: center; padding: var(--sp-2xl) 0; }
+  .notfound h1 { font-size: var(--fs-display); margin: 0 0 var(--sp-md); }
+  .lead { color: var(--olive); }
+</style>

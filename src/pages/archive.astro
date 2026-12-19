@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPostsByCategory } from '../utils/posts';
+import { siteConfig } from '../config';
+
+const groups = await getPostsByCategory();
+---
+
+<BaseLayout title={`归档 · ${siteConfig.title}`}>
+  <h1>归档</h1>
+  <p class="meta">全部笔记按分类整理</p>
+
+  {groups.map((g) => (
+    <section class="group" id={g.category}>
+      <h2>{g.category} <span class="count">{g.count}</span></h2>
+      {g.posts.map((post) => <PostCard post={post} />)}
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  h1 { font-size: var(--fs-h1); }
+  .group { margin-top: var(--sp-xl); scroll-margin-top: var(--sp-lg); }
+  .group h2 { font-size: var(--fs-h2); border-bottom: 0.5pt solid var(--border); padding-bottom: var(--sp-sm); }
+  .count { font-size: var(--fs-caption); color: var(--stone); font-weight: 400; }
+</style>

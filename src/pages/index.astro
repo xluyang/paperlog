@@ -1,0 +1,49 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config';
+
+// 首页内容 = content/blog/index.md（首页封面笔记）
+const home = await getEntry('blog', 'index');
+if (!home) throw new Error('首页笔记 index.md 未找到，请检查 src/content/blog/');
+const { Content } = await render(home);
+---
+
+<BaseLayout title={`${home.data.title} · ${siteConfig.title}`}>
+  <article class="home">
+    <h1>{home.data.title}</h1>
+    <div class="home-content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .home {
+    text-align: center;
+    padding: var(--sp-md) 0 var(--sp-xl);
+  }
+  .home h1 {
+    font-size: var(--fs-display);
+    margin: 0 0 var(--sp-md);
+    letter-spacing: 0.1em;
+  }
+  .home-content :global(h2) { display: none; }
+  .home-content :global(img) {
+    margin: 0 auto var(--sp-lg);
+  }
+  .home-content :global(.epigraph) {
+    font-size: var(--fs-lead);
+    color: var(--olive);
+    letter-spacing: 0.15em;
+    margin: var(--sp-md) 0 var(--sp-lg);
+  }
+  /* 首页整体居中，但列表需左对齐否则 bullet 点与文字脱节 */
+  .home-content :global(ul),
+  .home-content :global(ol) {
+    display: inline-block;
+    text-align: left;
+    padding-left: 1.5em;
+    margin: var(--sp-md) 0;
+  }
+</style>

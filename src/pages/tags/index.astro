@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Tag from '../../components/Tag.astro';
+import { getAllTags } from '../../utils/posts';
+import { siteConfig } from '../../config';
+
+const tags = await getAllTags();
+---
+
+<BaseLayout title={`标签 · ${siteConfig.title}`}>
+  <h1>标签</h1>
+  <p class="meta">共 {tags.length} 个标签</p>
+  <div class="tag-cloud">
+    {tags.map(({ tag, count }) => (
+      <span class="tag-item"><Tag name={tag} /> <span class="count">×{count}</span></span>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  h1 { font-size: var(--fs-h1); }
+  .tag-cloud { margin-top: var(--sp-lg); display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+  .tag-item { display: inline-flex; align-items: center; gap: 2px; }
+  .count { font-size: var(--fs-caption); color: var(--stone); }
+</style>

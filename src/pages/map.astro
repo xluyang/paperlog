@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildSiteMap } from '../utils/sitemap';
+import { siteConfig } from '../config';
+
+const { topics, total } = await buildSiteMap();
+---
+
+<BaseLayout title={`地图 · ${siteConfig.title}`}>
+  <h1>地图</h1>
+  <p class="meta">结构化浏览全部笔记 · 共 {total} 篇</p>
+
+  <div class="map">
+    {topics.filter((t) => t.count > 0).map((topic) => (
+      <section class="topic" id={topic.id}>
+        <h2 class="topic-title">
+          {topic.title}
+          <span class="count">{topic.count}</span>
+        </h2>
+
+        {topic.sections.length === 1 && topic.sections[0].title === '其他' ? (
+          <ul class="flat">
+            {topic.sections[0].posts.map((p) => (
+              <li><a href={`/blog/${encodeURIComponent(p.slug)}/`}>{p.title}</a></li>
+            ))}
+          </ul>
+        ) : (
+          topic.sections.map((section) => (
+            <div class="section">
+              <h3 class="section-title">
+                {section.title}
+                <span class="count">{section.posts.length}</span>
+              </h3>
+              <ul class="flat">
+                {section.posts.map((p) => (
+                  <li><a href={`/blog/${encodeURIComponent(p.slug)}/`}>{p.title}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))
+        )}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  h1 { font-size: var(--fs-h1); }
+  .map { margin-top: var(--sp-lg); }
+
+  .topic {
+    margin-top: var(--sp-xl);
+    scroll-margin-top: var(--sp-lg);
+  }
+  .topic-title {
+    font-size: var(--fs-h2);
+    border-bottom: 0.5pt solid var(--border);
+    padding-bottom: var(--sp-sm);
+    margin-bottom: var(--sp-md);
+  }
+  .section { margin-bottom: var(--sp-md); }
+  .section-title {
+    font-size: var(--fs-h3);
+    color: var(--brand);
+    margin-bottom: var(--sp-xs);
+  }
+  .count {
+    font-size: var(--fs-caption);
+    color: var(--stone);
+    font-weight: 400;
+    margin-left: var(--sp-xs);
+  }
+  .flat {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    columns: 2;
+    column-gap: var(--sp-xl);
+  }
+  .flat li { margin-bottom: var(--sp-xs); break-inside: avoid; }
+  .flat a {
+    font-size: var(--fs-body);
+    color: var(--near-black);
+    border-bottom: none;
+  }
+  .flat a:hover { color: var(--brand); }
+
+  @media (max-width: 640px) {
+    .flat { columns: 1; }
+  }
+</style>
