@@ -147,6 +147,22 @@ about: {
 - `avatar` 留空时，关于页头部显示**站点 logo**（`public/logo.svg`）；填了头像则显示头像
 - `timeline` 留空数组 `[]` 则不渲染时间线区块
 
+
+### 换 Logo（位图圆形化）
+
+框架默认用 SVG 圆形 logo（`public/logo.svg`，代码绘制的品牌图形，`favicon.svg` 同源）。如果你想换成**自己的位图 logo**（JPG/PNG），注意不要直接按原图左上角裁圆——原图往往四周有大片留白、主体只占中间一小块，直接裁圆会截到内容的一角。
+
+项目自带脚本 `scripts/make-logo.py`，做「内容感知居中裁剪」：自动检测内容区域、按内容中心居中裁正方形（留安全边距）、再圆形 mask 导出透明 PNG：
+
+```bash
+pip install pillow numpy
+python3 scripts/make-logo.py "你的logo图.jpg" public
+```
+
+输出到 `public/`：`logo-round.png`（512 圆形，Header 与关于页）、`favicon.png`（32 圆形）、`logo-full.png`（800 方形完整版）、`logo.png`（400 方形兼容）。
+
+> 用法与原理详见脚本文件头注释（对齐 GitHub/Google/Slack 圆形头像的标准流程：先裁方、内容居中、留 10%~15% 安全边距、再圆化）。
+
 ## 7. 结构化地图（可选）
 
 编辑 `src/data/site-map.json`：
