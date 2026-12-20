@@ -19,6 +19,17 @@
  */
 import type { Root, Element, Text } from 'hast';
 import type { Transformer } from 'unified';
+import { slug as githubSlug } from 'github-slugger';
+
+/**
+ * 双链 target 归一化：去掉 `../` 前缀后，用 github-slugger 对每段做 slugify，
+ * 与 wikilinks.ts 里 titleIndex 的 key 规则对齐（否则双链会 404）。
+ */
+function toLinkKey(target: string): string {
+  const normalized = target.replace(/^(\.\.\/)+/, '');
+  const segments = normalized.split('/');
+  return segments.map((s) => githubSlug(s)).join('/');
+}
 
 interface Options {
   /** 标题（小写）→ slug 映射，构建期由 buildTitleIndex 生成 */
@@ -37,7 +48,7 @@ export default function rehypeWikiLink(opts: Options): Transformer<Root> {
   const titleIndex = opts.titleIndex;
   const wikiLinkClassName = opts.wikiLinkClassName ?? 'wiki-link';
   const brokenClassName = opts.brokenClassName ?? 'broken-link';
-  const hrefTemplate = opts.hrefTemplate ?? ((slug: string) => `/blog/${encodeURIComponent(slug)}/`);
+  const hrefTemplate = opts.hrefTemplate ?? ((slug: string) => `/blog/${slug}/`);
 
   /** 解析一段纯文本里的双链，返回 hast 子节点数组 */
   function parseInline(text: string): (Text | Element)[] {
@@ -52,10 +63,16 @@ export default function rehypeWikiLink(opts: Options): Transformer<Root> {
       }
       const target = m[1].trim();
       const alias = m[2] ? m[2].trim() : target;
-      const key = target.split('/').pop()!.toLowerCase().trim();
-      const slug = titleIndex.get(key);
+      // 兼容 Obsidian/Quartz 语义：
+      // 1. 去掉 `../` 相对前缀（Quartz 里 `[[../dir/file]]` 表示相对当前目录向上）
+      // 2. 用 github-slugger 对每段做 slugify（与 titleIndex 的 key 规则对齐）
+      // 3. 优先用「完整路径」匹配，匹配不到再回退到「最后一段文件名」
+      const fullKey = toLinkKey(target);
+      const baseKey = fullKey.split('/').pop()!;
+      const slug = titleIndex.get(fullKey) ?? titleIndex.get(baseKey);
       const exists = slug != null;
-      const href = hrefTemplate(slug ?? key);
+      // 命中时用 slugify 后的 slug；未命中（断链）用原始 target 兜底展示
+      const href = hrefTemplate(slug ?? fullKey);
 
       const anchor: Element = {
         type: 'element',

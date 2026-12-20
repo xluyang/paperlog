@@ -21,7 +21,7 @@ const { topics, total } = await buildSiteMap();
         {topic.sections.length === 1 && topic.sections[0].title === '其他' ? (
           <ul class="flat">
             {topic.sections[0].posts.map((p) => (
-              <li><a href={`/blog/${encodeURIComponent(p.slug)}/`}>{p.title}</a></li>
+              <li><a href={`/blog/${p.slug}/`}>{p.title}</a></li>
             ))}
           </ul>
         ) : (
@@ -33,7 +33,7 @@ const { topics, total } = await buildSiteMap();
               </h3>
               <ul class="flat">
                 {section.posts.map((p) => (
-                  <li><a href={`/blog/${encodeURIComponent(p.slug)}/`}>{p.title}</a></li>
+                  <li><a href={`/blog/${p.slug}/`}>{p.title}</a></li>
                 ))}
               </ul>
             </div>

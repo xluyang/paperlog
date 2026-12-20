@@ -15,7 +15,7 @@ const refs = allBacklinks[slug] ?? [];
     <h2 class="backlinks-title">提到此页</h2>
     <ul>
       {refs.map((ref) => (
-        <li><a href={`/blog/${encodeURIComponent(ref.slug)}/`}>{ref.title}</a></li>
+        <li><a href={`/blog/${ref.slug}/`}>{ref.title}</a></li>
       ))}
     </ul>
   </section>

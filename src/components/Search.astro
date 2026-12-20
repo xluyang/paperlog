@@ -89,7 +89,7 @@
             : '';
           const desc = d.description ? `<p class="sr-desc">${escapeHtml(d.description)}</p>` : '';
           return `<li class="sr-item">
-            <a href="/blog/${encodeURIComponent(d.slug)}/" class="sr-link">
+            <a href="/blog/${d.slug}/" class="sr-link">
               <span class="sr-title">${escapeHtml(d.title)}</span>
               ${desc}
               <span class="sr-tags">${tags}</span>
