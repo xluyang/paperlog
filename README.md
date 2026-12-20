@@ -325,6 +325,21 @@ npm run check    # 运行 astro check，对 .astro 与 TS 做类型检查
 ## 常见问题
 
 <details>
+<summary>本地 `npm run dev` 下，含中文/特殊字符的笔记链接点进去 404？</summary>
+
+这是 Astro **开发服务器（dev）**的已知行为：dev 模式会把 href 里的非 ASCII 字符（中文、emoji 等）做百分号编码，路径中的 `/` 也会被编码成 `%2F`，而 `getStaticPaths` 用未编码的 `post.id` 匹配路由，导致点进去 404。
+
+**这并非 Paperlog 的 bug，也不影响线上效果**：
+
+- `npm run build` 的静态产物 href 是未编码的，**部署后一切正常**；
+- 本地想看最终效果，请用 `npm run preview`（生产预览）而非 `npm run dev`；
+- `npm run dev` 只适合日常改代码，点中文路径链接时会有这个小毛病。
+
+> 前提：请确认已使用最新版 Paperlog（双链 slug 已用 github-slugger 与 Astro 对齐，且链接已去掉 `encodeURIComponent` 对 `/` 的错误编码）。
+</details>
+
+
+<details>
 <summary>为什么仓耳今楷（TsangerJinKai02）没有随仓库分发？</summary>
 
 仓耳今楷不是开源字体，无法免费分发。Paperlog 仅在字体栈中把它排在第一位：已安装的用户会自动调用本地字体，未安装的用户自动回落到自托管的思源宋体（SIL OFL 1.1）。如需启用，请自行持有授权并安装，详见 [`docs/USER-MANUAL.md`](docs/USER-MANUAL.md)。

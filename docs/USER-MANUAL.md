@@ -99,6 +99,8 @@ src/content/blog/
 
 反链自动生成：被引用的文章底部显示「提到此页」。
 
+> **注意**：本地开发请优先用 `npm run preview`（生产预览）查看最终效果。`npm run dev` 下，含中文/特殊字符的笔记链接可能因 Astro dev 的 URL 编码行为点进去 404；`npm run build` 的部署产物不受影响。
+
 ## 6. 配置站点
 
 ### 站点信息（`src/config.ts`）
